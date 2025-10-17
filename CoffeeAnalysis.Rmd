@@ -1,0 +1,115 @@
+---
+title: "How do different factors of production affect coffee's rating?"
+author: "Brandon Gee"
+output:
+html_document: default
+---
+
+```{r global_options, echo=FALSE}
+knitr::opts_chunk$set(fig.height=3, fig.width=4, warning=FALSE, tidy=TRUE, echo=FALSE, tidy.opts=list(width.cutoff=60))
+```
+
+------------------------------------------------------------------------
+
+# Introduction: 
+
+The data set analyzed in this report contains information on coffee cupping, or tasting. This means their is information on things like coffee bean type, country of origin, aciditiy, sweeetness level, and more. This dataset was collected by the Coffee Quality Database courtesy of Buzzfeed Data Scientist James LeDoux in 2018. More information on this dataset can be found [here](https://github.com/rfordatascience/tidytuesday/tree/2e9bd5a67e09b14d01f616b00f7f7e0931515d24/data/2020/2020-07-07). The outcome variable chosen in this data set is the overall, numerical rating. The three supporting predictor variables are bean color, altitude, and year. The outcome variable of rating was chosen to assess how the different factors of coffee bean collection and production affect the overall experience of coffee consumption in the end. The specific variable bean color was chosen to determine  whether or not the color of coffee beans themselves affected the end rating; the altitude variable was to determine whether or not collection height affects the end product; and the year variable was to determine if time has an effect.
+
+![Coffee being harvested in Guatemala](coffee.jpg)
+
+# Outcome Variable: 
+```{r, fig.width = 8, fig.height = 6}
+#imports data set
+coffee = read.csv('coffeedata.csv')
+
+#imports the ggplot information and defines the ggplot for the coffee data set as coffeePlot
+library(ggplot2)
+coffeePlot = ggplot(coffee)
+
+coffeePlot + geom_histogram(aes(x=Rating), binwidth = 1, col = 'black', fill = 'pink')  + labs(title = 'Rating Distribution of Different Coffees', x = 'Rating out of 100', y = 'Frequency') + theme(legend.position = 'bottom')
+```
+\
+The distrubition of the overall ratings of different coffees is skewed left, with a median of `r round(median(coffee$Rating), 2)`, a mean of `r round(mean(coffee$Rating), 2)`, a standard deviation of `r round(sd(coffee$Rating), 2)`, and a five number summary of `r round(fivenum(coffee$Rating), 2)`.
+
+# Bivariate Analyses: 
+
+```{r}
+mediansColor = aggregate(coffee$Rating ~ coffee$BeanColor, FUN = median)
+meansColor = aggregate(coffee$Rating ~ coffee$BeanColor, FUN = mean)
+sdColor = aggregate(coffee$Rating ~ coffee$BeanColor, FUN = sd)
+
+
+mediansColor[,2] = round(mediansColor[,2],2)
+meansColor[,2] = round(meansColor[,2],2)
+sdColor[,2] = round(sdColor[,2],2)
+```
+
+##### <span style="color: red;">Bean Color </span>
+The coffee bean color does not have a major effect on the overall rating of the coffee. This is demonstrated by the graph, as the distribution of the blue-green and green beans are nearly identical. The only reason the blue-green graph is taller is due to the larger number of data for that category. This is also demonstrated by the the statistics calculated from the data set, with the blue-green beans having a mean of `r meansColor[1,2]`, a median of `r mediansColor[1,2]`, and a standard deviation of `r sdColor[1,2]`; and the green beans having a mean of `r meansColor[2,2]`. a median of `r mediansColor[2,2]`, and a standard deviation of `r sdColor[2,2]`.
+
+```{r, fig.width = 8, fig.height = 6}
+coffeePlot + geom_histogram(aes(x=Rating, fill = BeanColor), col = 'black', binwidth=1, alpha = 0.5)  + labs(title='Rating Distribution of Differing Coffee Bean Coloration', x = 'Rating out of 100', y = 'Frequency') + theme(legend.position='bottom')
+```
+
+##### <span style="color: red;">Altitude </span>
+The ratings are generally similar throughout the different altitudes, meaning altitude does not have a large impact on the overall rating of coffee. Altitude, does however, affect many qualities of the coffee itself, which is explained further [here](https://stonestreetcoffee.com/blogs/brooklyn-coffee-academy/what-does-altitude-have-to-do-with-my-coffee).This is demonstrated by the overall, linear outline of the graph, which displays multiple rating values for individual altitude values in certain cases. This relationship, or rather lack therof, is further demonstrated by the correlation coeffecient of the graph, which in this case is `r round(cor(coffee$Altitude, coffee$Rating), 2)`. 
+
+
+```{r, fig.width = 8, fig.height = 6}
+coffeePlot + geom_point(aes(x = Altitude, y = Rating), color = "pink", size = 1) + labs(title='Overall Coffee Ratings at Different Altitudes', x = 'Altitude', y = 'Rating')
+```
+\
+\
+
+To further illustrate the idea that altitude does not have a major affect on the overall rating of coffee, it helps to look at the ratings of the extremes. The graph below shows the low altitude coffee ratings in pink and the high altitude ratings in blue. It is clearly shown that the majority of the data, excluding outliers, lies in the same general rating values (y-axis values). This demonstrates that the altitude of coffee does not have a large effect on the overall rating of coffee.
+
+```{r, fig.width = 8, fig.height = 6}
+coffee$lowAltitude = 1*(coffee$Altitude < 1000) * coffee$Altitude
+coffee$highAltitude = 1*(coffee$Altitude > 3000) * coffee$Altitude
+
+coffeePlot = ggplot(coffee)
+
+coffeePlot + geom_point(aes(x = lowAltitude, y = Rating), color = "pink", size = 1) + geom_point(aes(x = highAltitude, y = Rating), color = "blue", size = 1) + xlim(1, 4500) + labs(title='Overall Coffee Ratings at Different Altitudes', x = 'Altitude', y = 'Rating')
+```
+
+
+##### <span style="color: red;">Production Year </span>
+```{r}
+mediansYear = aggregate(coffee$Rating ~ coffee$Year, FUN = median)
+meansYear = aggregate(coffee$Rating ~ coffee$Year, FUN = mean)
+sdYear = aggregate(coffee$Rating ~ coffee$Year, FUN = sd)
+
+mediansYear[,2] = round(mediansYear[,2],2)
+meansYear[,2] = round(meansYear[,2],2)
+sdYear[,2] = round(sdYear[,2],2)
+```
+Though the graphs appear to show a starkly different pattern in each year, they are actually not too far off from one another in terms of relevant correlative data. Each different year is within approximately 2 to 3 rating points of the others. This is demonstrated better through the statistics, with 2011 having a mean of `r meansYear[1, 2]`, a median of `r mediansYear[1, 2]`, and a standard deviation of `r sdYear[1, 2]`; 2012 having a mean of `r meansYear[2, 2]`, a median of `r mediansYear[2, 2]`, and a standard deviation of `r sdYear[2, 2]`; 2013 having a mean of `r meansYear[3, 2]`, a median of `r mediansYear[3, 2]`, and a standard deviation of `r sdYear[3, 2]`; 2014 having a mean of `r meansYear[4, 2]`, a median of `r mediansYear[4, 2]`, and a standard deviation of `r sdYear[4, 2]`; 2015 having a mean of `r meansYear[5, 2]`, a median of `r mediansYear[5, 2]`, and a standard deviation of `r sdYear[5, 2]`; 2016 having a mean of `r meansYear[6, 2]`, a median of `r mediansYear[6, 2]`, and a standard deviation of `r sdYear[6, 2]`; and 2017 having a mean of `r meansYear[7, 2]`, a median of `r mediansYear[7, 2]`, and a standard deviation of `r sdYear[7, 2]`.
+
+
+```{r, fig.width = 8, fig.height = 6}
+coffeePlot + geom_histogram(aes(x=Rating), binwidth=1, fill = "blue")  + labs(title='Rating Distribution of Differing Years of Coffee Production', x = 'Rating out of 100', y = 'Frequency') + theme(legend.position='bottom') + facet_wrap(~Year)
+```
+\
+
+##### <span style="color: red;">Multivariate Analysis </span>
+
+It is also noteworthy to see the distributions of ratings of bean color and altitude compared to year. The graphs below demonstrate that no matter the dependent variable, the overall rating remains generally similar when looking at different years of coffee production.
+```{r, fig.width = 8, fig.height = 6}
+coffeePlot + geom_point(aes(x = Altitude, y = Rating), color = "pink", size = 1) + labs(title='Overall Coffee Ratings at Different Altitudes', x = 'Altitude', y = 'Rating') + facet_wrap(~Year)
+```
+\
+\
+```{r, fig.width = 8, fig.height = 6}
+coffeePlot + geom_histogram(aes(x=Rating, fill = BeanColor), col = 'black', binwidth=1, alpha = 0.5)  + labs(title='Rating Distribution of Differing Coffee Bean Coloration', x = 'Rating out of 100', y = 'Frequency') + theme(legend.position='bottom') + facet_wrap(~Year)
+```
+
+
+##### References
+<span style="color: blue;">References
+Studio, First Idea. “Guatemala Coffee Production and Regions.” Antiguena Spanish Academy, www.spanishacademyantiguena.com/blog/2018/11/19/guatemala-coffee-and-coffee-production-regions/. Accessed 26 Sept. 2025. 
+
+<span style="color: blue;">References
+Rfordatascience. “Tidytuesday/Data/2020/2020-07-07 at 2e9bd5a67e09b14d01f616b00f7f7e0931515d24 · Rfordatascience/Tidytuesday.” GitHub, github.com/rfordatascience/tidytuesday/tree/2e9bd5a67e09b14d01f616b00f7f7e0931515d24/data/2020/2020-07-07. Accessed 26 Sept. 2025. 
+
+<span style="color: blue;">References
+Elmalek, Benjamin. “Does Altitude Have to Do with Coffee?” Stone Street Coffee, Stone Street Coffee, 5 Apr. 2022, stonestreetcoffee.com/blogs/brooklyn-coffee-academy/what-does-altitude-have-to-do-with-my-coffee.
